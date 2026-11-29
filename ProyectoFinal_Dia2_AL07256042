@@ -1,0 +1,443 @@
+# PROYECTO FINAL: SISTEMA CRUD CON TKINTER
+# Nombre del sistema:
+# Integrantes:
+
+import tkinter as tk
+from tkinter import ttk
+from tkinter import messagebox
+from tkinter import scrolledtext
+import os
+from pathlib import Path
+
+
+# ============================================================
+#  CONFIGURACIÓN (Día 1)
+# ============================================================
+NOMBRE_SISTEMA = "Closet Virtual"
+INTEGRANTES = "Samantha Jocelyne Rodriguez Ramirez (T03093412) Melanny Covarrubias (Al07256042) Angela Delgado (T03093906)"
+
+FONDO = "#F9F8FF"
+FONDO_GRIS = "#F4EEFF"
+COLOR_TEXTO = "#47385C"
+COLOR_BOTON = "#FF3EBE"
+COLOR_BOTON_MOUSE = "#D82BA0"
+COLOR_TEXTO_BOTON = "white"
+COLOR_TITULOS = "#783CB0"
+
+LETRA_TITULO = ("Helvetica Neue", 27, "bold")
+LETRA_SUBTITULO = ("Helvetica Neue", 15, "bold")
+LETRA_BOTON = ("Helvetica Neue", 13, "bold")
+LETRA_NORMAL = ("Helvetica Neue", 11)
+
+# El logo transparente está junto al programa.
+ARCHIVO_LOGO = Path(__file__).resolve().parent / "logo.png"
+
+
+# ============================================================
+#  DATOS (Día 1)
+#  Cada registro: [clave, nombre, categoría, precio, cantidad]
+# ============================================================
+CLAVE = 0
+NOMBRE = 1
+CATEGORIA = 2
+PRECIO = 3
+CANTIDAD = 4
+
+PREFIJO_CLAVE = "MSA"
+
+registros = [
+    ["MSA001", "Blusa blanca", "Blusas", 299, 3],
+    ["MSA002", "Jeans azul", "Pantalones", 499, 2],
+    ["MSA003", "Vestido negro", "Vestidos", 599, 2],
+    ["MSA004", "Sueter beige", "Sueteres", 449, 4],
+    ["MSA005", "Falda de mezclilla", "Faldas", 349, 2],
+    ["MSA006", "Tenis blancos", "Calzado", 799, 1],
+    ["MSA007", "Chamarra de mexclilla", "Chamarras", 650, 2],
+    ["MSA008", "Top rosa", "Blusas", 250, 3],
+]
+
+
+# ============================================================
+#  FUNCIONES DE APOYO (ya están listas)
+# ============================================================
+
+def mostrar(texto):
+    area_resultados.config(state="normal")
+    area_resultados.delete("1.0", tk.END)
+    area_resultados.insert(tk.END, texto)
+    area_resultados.config(state="disabled")
+
+
+def generar_clave():
+    numero_mayor = 0
+    for registro in registros:
+        numero = int(registro[CLAVE][len(PREFIJO_CLAVE):])
+        if numero > numero_mayor:
+            numero_mayor = numero
+    return PREFIJO_CLAVE + str(numero_mayor + 1).zfill(3)
+
+
+def buscar_posicion(clave_buscada):
+    for posicion in range(len(registros)):
+        if registros[posicion][CLAVE] == clave_buscada.upper():
+            return posicion
+    return -1
+
+
+def etiqueta(contenedor, texto, fila):
+    tk.Label(contenedor, text=texto, font=LETRA_NORMAL, bg=FONDO_GRIS, fg=COLOR_TEXTO).grid(row=fila, column=0, sticky="e", pady=4)
+
+
+def caja_texto(contenedor, fila, ancho=25):
+    caja = tk.Entry(contenedor, font=LETRA_NORMAL, width=ancho, bg="white", fg=COLOR_TEXTO,
+                    insertbackground=COLOR_TEXTO, relief="solid", bd=1)
+    caja.grid(row=fila, column=1, pady=4, padx=(6, 0))
+    return caja
+
+
+def boton(contenedor, texto, funcion, fila, columna):
+    ttk.Button(contenedor, text=texto, style="Sistema.TButton", command=funcion).grid(row=fila, column=columna, pady=12, padx=6)
+
+
+def nueva_ventanita(titulo):
+    ventanita = tk.Toplevel(ventana)
+    ventanita.title(titulo)
+    ventanita.config(bg=FONDO_GRIS, padx=20, pady=20)
+    ventanita.resizable(False, False)
+    ventanita.grab_set()
+    tk.Label(ventanita, text=titulo, font=LETRA_SUBTITULO, bg=FONDO_GRIS, fg=COLOR_TITULOS).grid(row=0, column=0, columnspan=2, pady=(0, 12))
+    return ventanita
+
+
+# ============================================================
+#  REGLAS DEL SISTEMA
+# ============================================================
+
+def es_numero_valido(texto):
+    # Día 2: RS02
+    return True
+
+
+def texto_alerta(cantidad):
+    # Día 1: RS08
+    "Mensaje si el producto es0,osea no hay productos"
+    if cantidad  ==0:
+        return "El producto esta agotado"
+    #Este mensaje es de alrt que quedan 3 o menos productos
+    if 0 < cantidad <= 3:
+        return "El producto esta por agotarse,quedan 3 o menos productos"
+    return""
+
+
+def cumple_regla_propia(registro):
+    # Día 3: RS10
+    return False
+
+
+# ============================================================
+#  BIENVENIDA
+# ============================================================
+
+def bienvenida():
+    area_resultados.config(state="normal")
+    area_resultados.delete("1.0", tk.END)
+    area_resultados.tag_configure("espacio", font=("Helvetica Neue", 15))
+    area_resultados.tag_configure("titulo", font=("Helvetica Neue", 30, "bold"),
+                                  foreground=COLOR_TITULOS, justify="center", spacing3=18)
+    area_resultados.tag_configure("subtitulo", font=("Helvetica Neue", 14),
+                                  foreground=COLOR_TEXTO, justify="center", spacing3=18)
+    area_resultados.tag_configure("detalle", font=("Helvetica Neue", 13, "bold"),
+                                  foreground="#B14AA8", justify="center")
+    area_resultados.insert(tk.END, "\n", "espacio")
+    # Mostrar el logo sin cuadro, verdaderamente centrado en la bienvenida.
+    if imagen_logo_centro is not None:
+        area_resultados.tag_configure("centro_logo", justify="center")
+        posicion_logo = area_resultados.index("end-1c")
+        area_resultados.image_create("end-1c", image=imagen_logo_centro)
+        area_resultados.tag_add("centro_logo", posicion_logo, f"{posicion_logo} +1c")
+        area_resultados.insert(tk.END, "\n", "centro_logo")
+    area_resultados.insert(tk.END, "Tu closet, a tu manera ✨\n", "titulo")
+    area_resultados.insert(tk.END, "Organiza tus prendas y administra tus registros\n"
+                             "desde un solo lugar.\n\n", "subtitulo")
+    area_resultados.insert(tk.END, "ALTAS  ·  BAJAS  ·  CAMBIOS  ·  CONSULTAS\n", "detalle")
+    area_resultados.insert(tk.END, "\nElige una opción del menú para comenzar.", "subtitulo")
+    area_resultados.config(state="disabled")
+
+
+# ============================================================
+#  IMPRIMIR (Día 1)
+# ============================================================
+
+def imprimir():
+    # Día 1: RS07 y RS08
+    #mostar("Dia 1: aqui se muestra la tabla de registros.")
+    # Este es el boton Inventario
+
+    if len(registros) == 0:
+        mostrar("No hay registros (aka productos)")
+    else:
+        texto = "CLAVE\tNombre\tCategoria\tPrecio\tCantidad\tAlerta\n"
+        #Aqui empezamos el for para hacer el recorrido de todas las filas de los 10 productos que di de alta
+        for registro in registros:
+            texto = texto + registro[CLAVE] + "\t" 
+            texto = texto + registro[NOMBRE] + "\t"
+            texto = texto + registro[CATEGORIA] + "\t"
+            texto = texto + "$" + str(registro[PRECIO]) + "\t" #Convierto el precio que es numero en texto para poder ponerlo aqui
+            texto = texto + str(registro[CANTIDAD]) + "\t"     #Convierto CANTIDAD que es numero a texto para poder ponerlo aqui tmb
+            texto = texto + texto_alerta (registro[CANTIDAD]) + "\t" + "\n" #Aqui pongo el mensaje de alerta del producto y brinco renglon
+        # Al final de la tabla mostramos el total de registros.
+        texto = texto + "\nTotal de registros o productos: " + str(len(registros))
+        mostrar(texto)
+
+
+
+# ============================================================
+#  ALTAS (Día 2)
+# ============================================================
+
+def abrir_altas():
+    ventanita = nueva_ventanita("Altas")
+
+    clave_nueva = generar_clave()
+    etiqueta(ventanita, "Clave:", 1)
+    tk.Label(ventanita, text=clave_nueva, font=LETRA_NORMAL, bg=FONDO_GRIS, fg=COLOR_TEXTO).grid(row=1, column=1, sticky="w", pady=4, padx=(6, 0))
+
+    etiqueta(ventanita, "Nombre:", 2)
+    caja_nombre = caja_texto(ventanita, 2)
+
+    etiqueta(ventanita, "Categoria:", 3)
+    caja_categoria = caja_texto(ventanita, 3)
+
+    etiqueta(ventanita, "Precio:", 4)
+    caja_precio = caja_texto(ventanita, 4)
+
+    etiqueta(ventanita, "Cantidad:", 5)
+    caja_cantidad = caja_texto(ventanita, 5)
+
+    def guardar():
+        # Día 2: RS01, RS02 y RS03
+        mostrar("Día 2: aquí se guarda el registro.")
+        nombre = caja_nombre.get().strip()
+        categoria = caja_categoria.get().strip()
+        precio = caja_precio.get().strip()
+        cantidad = caja_cantidad.get().strip()
+
+        #tenemos que llenar todos los campos si o si, no puede dejar de llenar nada
+        if nombre == "" or categoria == "" or precio == "" or cantidad == "":
+            messagebox.showerror("Error", "Oye debes llenar todos los campos", parent=ventanita)
+        # que requerimento es?
+        elif not es_numero_valido(precio):
+            messagebox.showerror("Error", "Cantidad mayor a cero", parent=ventanita)
+        # que requerimento es?
+        elif messagebox.askyesno("Confirmar", "Quieres guardarlo" + clave_nueva + "?" , parent=ventanita):
+            registros.append([clave_nueva, nombre, categoria, int(precio), int(cantidad)])
+            ventanita.destroy()
+            imprimir()
+
+# ============================================================
+#  CONSULTAS (Día 2)
+# ============================================================
+
+def abrir_consultas():
+    ventanita = nueva_ventanita("Consultas")
+
+    etiqueta(ventanita, "Buscar:", 1)
+    caja_busqueda = caja_texto(ventanita, 1)
+
+    def buscar():
+        # Día 2: RS06
+        #mostrar("Día 2: aquí se muestran los resultados.")
+        busqueda = caja_busqueda.get().strip() # Crear la variable busqueda y usar la funcion caja_busqueda
+        texto = "Clave\tNombre\tCategoria\tPrecio\tCantidad\tAlerta\n"
+        encontrados = 0
+        #Crear un for para recorrer o revisar la tabla de los productos y hacer la busqueda
+        for registro in registros:
+            #usamos upper y lower sirven para buscar en mayusculas y minusculas
+            if registro[CLAVE] == busqueda.upper() or registro[CATEGORIA].lower() == busqueda.lower():
+                texto = texto + registro[CLAVE] + "\t"
+                texto = texto + registro[NOMBRE] + "\t"
+                texto = texto + registro[CATEGORIA] + "\t"
+                texto = texto + "$" + str(registro[PRECIO]) + "\t" # Convierto el precio que es numero en texto para poder ponerlo aqui
+                texto = texto + str(registro[CANTIDAD]) + "\t"     #Convierto CANTIDAD que es numero a texto para poder ponerlo aqui tmb
+                texto = texto + texto_alerta(registro[CANTIDAD]) + "\n"
+                encontrados = encontrados + 1
+        # Si no encuentra nada, mostramos un aviso.
+        if encontrados == 0:
+            mostrar("No se encontro nada, intenta buscar otra cosa")
+        else:
+            mostrar(texto + "\nRegistros encontrados: " + str(encontrados))
+
+
+        # Cierra la ventanita de búsqueda.
+        ventanita.destroy()
+
+
+    boton(ventanita, "Buscar", buscar, 2, 0)
+    boton(ventanita, "Cancelar", ventanita.destroy, 2, 1)
+
+
+# ============================================================
+#  BAJAS (Día 3)
+# ============================================================
+
+def abrir_bajas():
+    ventanita = nueva_ventanita("Bajas")
+
+    etiqueta(ventanita, "Clave:", 1)
+    caja_clave = caja_texto(ventanita, 1, 20)
+
+    def eliminar():
+        # Día 3: RS04
+        mostrar("Día 3: aquí se elimina el registro.")
+        ventanita.destroy()
+
+    boton(ventanita, "Eliminar", eliminar, 2, 0)
+    boton(ventanita, "Cancelar", ventanita.destroy, 2, 1)
+
+
+# ============================================================
+#  CAMBIOS (Día 3)
+# ============================================================
+
+def abrir_cambios():
+    ventanita = nueva_ventanita("Cambios")
+
+    etiqueta(ventanita, "Clave:", 1)
+    caja_clave = caja_texto(ventanita, 1, 20)
+
+    campo_elegido = tk.IntVar(value=NOMBRE)
+    opciones = [("Nombre", NOMBRE), ("Precio", PRECIO)]
+    fila = 2
+    for texto_opcion, numero_campo in opciones:
+        tk.Radiobutton(ventanita, text=texto_opcion, variable=campo_elegido, value=numero_campo,
+                       font=LETRA_NORMAL, bg=FONDO_GRIS, fg=COLOR_TEXTO, selectcolor="white",
+                       activebackground=FONDO_GRIS).grid(row=fila, column=0, columnspan=2, sticky="w", padx=40)
+        fila = fila + 1
+
+    etiqueta(ventanita, "Nuevo valor:", 8)
+    caja_nuevo = caja_texto(ventanita, 8, 20)
+
+    def guardar_cambio():
+        # Día 3: RS05
+        mostrar("Día 3: aquí se guarda el cambio.")
+        ventanita.destroy()
+
+    boton(ventanita, "Guardar", guardar_cambio, 9, 0)
+    boton(ventanita, "Cancelar", ventanita.destroy, 9, 1)
+
+
+# ============================================================
+#  SALIR (Día 3)
+# ============================================================
+
+def salir():
+    # Día 3: RS09
+    ventana.destroy()
+
+
+# ============================================================
+#  VENTANA PRINCIPAL — DISEÑO CLOSET VIRTUAL
+# ============================================================
+ventana = tk.Tk()
+ventana.title(NOMBRE_SISTEMA)
+ventana.geometry("1150x720")
+ventana.minsize(880, 580)
+ventana.config(bg=FONDO)
+
+estilo = ttk.Style()
+estilo.theme_use("clam")
+estilo.configure("Sistema.TButton", font=LETRA_BOTON,
+                 background=COLOR_BOTON, foreground=COLOR_TEXTO_BOTON,
+                 borderwidth=0, focuscolor=COLOR_BOTON,
+                 padding=(20, 13))
+estilo.map("Sistema.TButton", background=[("active", COLOR_BOTON_MOUSE)],
+           foreground=[("active", "white")])
+
+# Encabezado pastel
+encabezado = tk.Frame(ventana, bg="#FFFFFF", height=135)
+encabezado.pack(fill="x")
+encabezado.pack_propagate(False)
+
+marca = tk.Frame(encabezado, bg="white")
+marca.pack(anchor="center", pady=14)
+
+# El encabezado queda limpio; el logo completo aparece centrado en la bienvenida.
+imagen_logo_centro = None
+if ARCHIVO_LOGO.is_file():
+    try:
+        imagen_logo_centro = tk.PhotoImage(file=str(ARCHIVO_LOGO))
+        # macOS puede ignorar los iconos de ventana; esto no debe detener la app.
+        try:
+            ventana.iconphoto(False, imagen_logo_centro)
+        except tk.TclError:
+            pass
+    except tk.TclError as error:
+        print(f"No se pudo cargar el logo: {error}")
+
+marca_textos = tk.Frame(marca, bg="white")
+marca_textos.pack()
+tk.Label(marca_textos, text="✦  " + NOMBRE_SISTEMA + "  ✦", font=LETRA_TITULO,
+         bg="white", fg=COLOR_TITULOS).pack(anchor="w")
+tk.Label(marca_textos, text="TU ESPACIO DE MODA Y ORGANIZACIÓN",
+         font=("Helvetica Neue", 10, "bold"), bg="white",
+         fg="#B88BCA").pack(anchor="w", pady=(4, 0))
+
+# Línea decorativa
+franja = tk.Frame(ventana, bg="#C691FF", height=5)
+franja.pack(fill="x")
+
+cuerpo = tk.Frame(ventana, bg=FONDO, padx=23, pady=24)
+cuerpo.pack(fill="both", expand=True)
+
+menu = tk.Frame(cuerpo, bg=FONDO_GRIS, width=230, padx=19, pady=24)
+menu.pack(side="left", fill="y", padx=(0, 18))
+menu.pack_propagate(False)
+tk.Label(menu, text="✦  MI CLOSET", font=LETRA_SUBTITULO,
+         bg=FONDO_GRIS, fg=COLOR_TITULOS).pack(pady=(0, 8))
+tk.Label(menu, text="¿Qué quieres hacer hoy?", font=("Helvetica Neue", 10),
+         bg=FONDO_GRIS, fg="#8C779B").pack(pady=(0, 22))
+
+botones = [
+    ("＋  Altas", abrir_altas),
+    ("−  Bajas", abrir_bajas),
+    ("✎  Cambios", abrir_cambios),
+    ("⌕  Consultas", abrir_consultas),
+    ("▤  Imprimir", imprimir),
+    ("↪  Salir", salir),
+]
+for texto_boton, funcion in botones:
+    ttk.Button(menu, text=texto_boton, style="Sistema.TButton",
+               command=funcion).pack(fill="x", pady=7)
+
+tk.Label(menu, text="✿  Organiza con estilo  ✿",
+         font=("Helvetica Neue", 10), bg=FONDO_GRIS,
+         fg="#AE83C8").pack(side="bottom", pady=8)
+
+# Panel principal sin borde negro
+panel = tk.Frame(cuerpo, bg="white", padx=20, pady=20,
+                 highlightbackground="#E8DCF5", highlightthickness=1)
+panel.pack(side="left", fill="both", expand=True)
+
+cabecera_panel = tk.Frame(panel, bg="white")
+cabecera_panel.pack(fill="x", pady=(0, 12))
+tk.Label(cabecera_panel, text="✦  Bienvenida", font=("Helvetica Neue", 16, "bold"),
+         bg="white", fg=COLOR_TITULOS).pack(side="left")
+tk.Label(cabecera_panel, text="CLOSET VIRTUAL  ♡", font=("Helvetica Neue", 10, "bold"),
+         bg="white", fg="#FF3EBE").pack(side="right")
+
+tk.Frame(panel, bg="#D9F8FF", height=3).pack(fill="x")
+area_resultados = scrolledtext.ScrolledText(
+    panel, font=LETRA_NORMAL, bg="white", fg=COLOR_TEXTO,
+    wrap="word", relief="flat", borderwidth=0,
+    highlightthickness=0, tabs=(80, 290, 400, 480, 550, 680),
+    padx=12, pady=12
+)
+area_resultados.pack(fill="both", expand=True, pady=(10, 0))
+
+pie = tk.Frame(ventana, bg=FONDO, height=37)
+pie.pack(fill="x")
+tk.Label(pie, text=INTEGRANTES, font=("Helvetica Neue", 10),
+         bg=FONDO, fg="#93889D").pack(pady=8)
+
+bienvenida()
+ventana.mainloop()
